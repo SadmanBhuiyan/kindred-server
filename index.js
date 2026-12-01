@@ -12,7 +12,10 @@ app.get("/", (req, res) => {
 
 
 
-const client = new MongoClient(process.env.MONGODB_URI);
+// Pin the database so every client.db() call lands in "kindred"
+const client = new MongoClient(process.env.MONGODB_URI, {
+    dbName: "kindred",
+});
 
 export async function connectToMongoDB() {
   try {
