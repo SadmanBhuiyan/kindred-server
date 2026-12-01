@@ -194,4 +194,62 @@ router.delete("/:id", requireAuth, async (req, res) => {
     res.json({ message: "Event deleted" });
 });
 
+router.post("/:id/join", requireAuth, async (req, res) => {
+    const id = findId(req.params.id);
+
+    if (!id) {
+        return res.status(400).json({ message: "Invalid event id" });
+    }
+
+    const event = await events.findOne({ _id: id });
+
+    if (!event) {
+        return res.status(404).json({ message: "Event not found" });
+    }
+
+    if (new Date(event.date) <= new Date()) {
+        return res.status(400).json({ message: "This event has already passed" });
+    }
+
+    const attendees = event.attendees || [];
+
+    if (attendees.some((person) => person.email === req.user.email)) {
+        return res.status(400).json({ message: "You have already joined this event" });
+    }
+
+    if (attendees.length >= event.capacity) {
+        return res.status(400).json({ message: "This event is full" });
+    }
+
+    await events.updateOne(
+        { _id: id },
+        {
+            $push: {
+                attendees: {
+                    email: req.user.email,
+                    name: req.user.name || req.user.email,
+                    joinedAt: new Date(),
+                },
+            },
+        }
+    );
+
+    res.json({ message: "You have joined this event" });
+});
+
+router.delete("/:id/join", requireAuth, async (req, res) => {
+    const id = findId(req.params.id);
+
+    if (!id) {
+        return res.status(400).json({ message: "Invalid event id" });
+    }
+
+    await events.updateOne(
+        { _id: id },
+        { $pull: { attendees: { email: req.user.email } } }
+    );
+
+    res.json({ message: "You have left this event" });
+});
+
 export default router;
