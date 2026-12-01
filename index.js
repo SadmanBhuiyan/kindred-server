@@ -1,36 +1,35 @@
 import express from "express";
+import cors from "cors";
 import "dotenv/config";
-import { MongoClient } from "mongodb";
+import { connectToMongoDB } from "./db.js";
+import eventsRouter from "./events.js";
 
 const app = express();
 
-const port = 8000;
+const port = process.env.PORT || 8000;
+
+app.use(
+    cors({
+        origin: process.env.CLIENT_ORIGIN || "http://localhost:3000",
+        credentials: true,
+    })
+);
+
+app.use(express.json());
 
 app.get("/", (req, res) => {
-    res.send("Project started...");
+    res.json({ message: "Kindred API is running" });
 });
 
+app.use("/api/events", eventsRouter);
 
-
-// Pin the database so every client.db() call lands in "kindred"
-const client = new MongoClient(process.env.MONGODB_URI, {
-    dbName: "kindred",
+app.use((err, req, res, next) => {
+    console.error(err);
+    res.status(500).json({ message: "Something went wrong" });
 });
 
-export async function connectToMongoDB() {
-  try {
-    await client.connect();
-    console.log("You successfully connected to MongoDB!");
-    return client;
-  } catch (err) {
-    console.dir(err);
-  }
-}
-
-connectToMongoDB();
-
-
+await connectToMongoDB();
 
 app.listen(port, () => {
-    console.log(`Example app listening on port ${port}`);
+    console.log(`Kindred API listening on port ${port}`);
 });
