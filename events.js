@@ -2,6 +2,7 @@ import { Router } from "express";
 import { ObjectId } from "mongodb";
 import { events } from "./db.js";
 import { requireAuth } from "./auth.js";
+import { validateEvent } from "./validation.js";
 
 const router = Router();
 
@@ -103,6 +104,94 @@ router.get("/:id", async (req, res) => {
         .toArray();
 
     res.json({ ...toEvent(event), similar: similar.map(toEvent) });
+});
+
+router.post("/", requireAuth, async (req, res) => {
+    const error = validateEvent(req.body);
+
+    if (error) {
+        return res.status(400).json({ message: error });
+    }
+
+    const event = {
+        title: req.body.title.trim(),
+        description: req.body.description.trim(),
+        type: req.body.type,
+        thumbnail: req.body.thumbnail.trim(),
+        location: req.body.location.trim(),
+        date: new Date(req.body.date),
+        capacity: Number(req.body.capacity),
+        organizerEmail: req.user.email,
+        organizerName: req.user.name || req.user.email,
+        attendees: [],
+        createdAt: new Date(),
+    };
+
+    const result = await events.insertOne(event);
+    res.status(201).json(toEvent({ ...event, _id: result.insertedId }));
+});
+
+router.put("/:id", requireAuth, async (req, res) => {
+    const id = findId(req.params.id);
+
+    if (!id) {
+        return res.status(400).json({ message: "Invalid event id" });
+    }
+
+    const event = await events.findOne({ _id: id });
+
+    if (!event) {
+        return res.status(404).json({ message: "Event not found" });
+    }
+
+    if (event.organizerEmail !== req.user.email) {
+        return res.status(403).json({ message: "You can only update your own events" });
+    }
+
+    const error = validateEvent(req.body);
+
+    if (error) {
+        return res.status(400).json({ message: error });
+    }
+
+    await events.updateOne(
+        { _id: id },
+        {
+            $set: {
+                title: req.body.title.trim(),
+                description: req.body.description.trim(),
+                type: req.body.type,
+                thumbnail: req.body.thumbnail.trim(),
+                location: req.body.location.trim(),
+                date: new Date(req.body.date),
+                capacity: Number(req.body.capacity),
+            },
+        }
+    );
+
+    const updated = await events.findOne({ _id: id });
+    res.json(toEvent(updated));
+});
+
+router.delete("/:id", requireAuth, async (req, res) => {
+    const id = findId(req.params.id);
+
+    if (!id) {
+        return res.status(400).json({ message: "Invalid event id" });
+    }
+
+    const event = await events.findOne({ _id: id });
+
+    if (!event) {
+        return res.status(404).json({ message: "Event not found" });
+    }
+
+    if (event.organizerEmail !== req.user.email) {
+        return res.status(403).json({ message: "You can only delete your own events" });
+    }
+
+    await events.deleteOne({ _id: id });
+    res.json({ message: "Event deleted" });
 });
 
 export default router;
