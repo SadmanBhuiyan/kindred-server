@@ -138,6 +138,38 @@ app.post("/api/events", requireAuth, async (req, res) => {
     res.send(result);
 });
 
+app.put("/api/events/:id", requireAuth, async (req, res) => {
+    const { title, description, type, thumbnail, location, date, capacity } =
+        req.body;
+
+    if (new Date(date) <= new Date()) {
+        return res.status(400).json({ message: "Date must be in the future" });
+    }
+
+    const result = await events.updateOne(
+        { _id: new ObjectId(req.params.id), organizerEmail: req.user.email },
+        {
+            $set: {
+                title,
+                description,
+                type,
+                thumbnail,
+                location,
+                date: new Date(date),
+                capacity: Number(capacity),
+            },
+        }
+    );
+
+    if (result.matchedCount === 0) {
+        return res
+            .status(403)
+            .json({ message: "You can only update your own events" });
+    }
+
+    res.send(result);
+});
+
 app.listen(port, () => {
     console.log(`Kindred API listening on port ${port}`);
 });
