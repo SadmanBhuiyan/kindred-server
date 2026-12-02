@@ -93,6 +93,25 @@ app.get("/api/events/mine", requireAuth, async (req, res) => {
     res.send(result.map(withId));
 });
 
+app.get("/api/events/:id", async (req, res) => {
+    const event = await events.findOne({ _id: new ObjectId(req.params.id) });
+
+    if (!event) {
+        return res.status(404).json({ message: "Event not found" });
+    }
+
+    const similar = await events
+        .find({
+            type: event.type,
+            _id: { $ne: event._id },
+            date: { $gt: new Date() },
+        })
+        .limit(3)
+        .toArray();
+
+    res.send({ ...withId(event), similar: similar.map(withId) });
+});
+
 app.listen(port, () => {
     console.log(`Kindred API listening on port ${port}`);
 });
