@@ -84,6 +84,15 @@ app.get("/api/events/joined", requireAuth, async (req, res) => {
     res.send(result.map(withId));
 });
 
+app.get("/api/events/mine", requireAuth, async (req, res) => {
+    const result = await events
+        .find({ organizerEmail: req.user.email })
+        .sort({ date: 1 })
+        .toArray();
+
+    res.send(result.map(withId));
+});
+
 app.listen(port, () => {
     console.log(`Kindred API listening on port ${port}`);
 });
