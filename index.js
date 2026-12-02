@@ -43,6 +43,38 @@ app.get("/", (req, res) => {
     res.json({ message: "Kindred API is running" });
 });
 
+app.get("/api/events", async (req, res) => {
+    const { search, type, sort, limit } = req.query;
+
+    const query = { date: { $gt: new Date() } };
+
+    if (search) {
+        query.$or = [
+            { title: { $regex: search, $options: "i" } },
+            { location: { $regex: search, $options: "i" } },
+        ];
+    }
+
+    if (type && type !== "All") {
+        query.type = type;
+    }
+
+    const sorts = {
+        date: { date: 1 },
+        newest: { createdAt: -1 },
+        title: { title: 1 },
+    };
+
+    let cursor = events.find(query).sort(sorts[sort] || sorts.date);
+
+    if (limit) {
+        cursor = cursor.limit(Number(limit));
+    }
+
+    const result = await cursor.toArray();
+    res.send(result.map(withId));
+});
+
 app.listen(port, () => {
     console.log(`Kindred API listening on port ${port}`);
 });
