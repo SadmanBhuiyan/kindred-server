@@ -11,8 +11,7 @@ Express and MongoDB REST API for Kindred, the community service event platform.
 - JWT protected routes for creating, updating, and deleting events.
 - Join and leave endpoints that store each volunteer with the event.
 - Organisers can only update or delete events they created.
-- Input validation for every event field, including future-only dates.
-- Seed script with six sample community events.
+- Dates must be in the future when creating or updating an event.
 
 ## Endpoints
 
@@ -44,7 +43,6 @@ npm install
 ```bash
 MONGODB_URI=
 BETTER_AUTH_URL=http://localhost:3000
-CLIENT_ORIGIN=http://localhost:3000
 PORT=8000
 ```
 
@@ -54,12 +52,6 @@ PORT=8000
 npm run dev
 ```
 
-4. Optional: seed sample events:
-
-```bash
-npm run seed
-```
-
 ## Deployment
 
-The API is deployed on Render with `npm start` as the start command. Add the same environment variables in the Render dashboard and set `CLIENT_ORIGIN` to the deployed Vercel URL.
+The API is deployed on Render with `npm start` as the start command. Add the same environment variables in the Render dashboard.
