@@ -219,6 +219,15 @@ app.post("/api/events/:id/join", requireAuth, async (req, res) => {
     res.json({ message: "You have joined this event" });
 });
 
+app.delete("/api/events/:id/join", requireAuth, async (req, res) => {
+    await events.updateOne(
+        { _id: new ObjectId(req.params.id) },
+        { $pull: { attendees: { email: req.user.email } } }
+    );
+
+    res.json({ message: "You have left this event" });
+});
+
 app.listen(port, () => {
     console.log(`Kindred API listening on port ${port}`);
 });
