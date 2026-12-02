@@ -185,6 +185,40 @@ app.delete("/api/events/:id", requireAuth, async (req, res) => {
     res.send(result);
 });
 
+app.post("/api/events/:id/join", requireAuth, async (req, res) => {
+    const id = new ObjectId(req.params.id);
+    const event = await events.findOne({ _id: id });
+
+    if (!event) {
+        return res.status(404).json({ message: "Event not found" });
+    }
+
+    if (event.attendees.some((person) => person.email === req.user.email)) {
+        return res
+            .status(400)
+            .json({ message: "You have already joined this event" });
+    }
+
+    if (event.attendees.length >= event.capacity) {
+        return res.status(400).json({ message: "This event is full" });
+    }
+
+    await events.updateOne(
+        { _id: id },
+        {
+            $push: {
+                attendees: {
+                    email: req.user.email,
+                    name: req.user.name,
+                    joinedAt: new Date(),
+                },
+            },
+        }
+    );
+
+    res.json({ message: "You have joined this event" });
+});
+
 app.listen(port, () => {
     console.log(`Kindred API listening on port ${port}`);
 });
