@@ -170,6 +170,21 @@ app.put("/api/events/:id", requireAuth, async (req, res) => {
     res.send(result);
 });
 
+app.delete("/api/events/:id", requireAuth, async (req, res) => {
+    const result = await events.deleteOne({
+        _id: new ObjectId(req.params.id),
+        organizerEmail: req.user.email,
+    });
+
+    if (result.deletedCount === 0) {
+        return res
+            .status(403)
+            .json({ message: "You can only delete your own events" });
+    }
+
+    res.send(result);
+});
+
 app.listen(port, () => {
     console.log(`Kindred API listening on port ${port}`);
 });
