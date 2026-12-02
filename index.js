@@ -112,6 +112,32 @@ app.get("/api/events/:id", async (req, res) => {
     res.send({ ...withId(event), similar: similar.map(withId) });
 });
 
+app.post("/api/events", requireAuth, async (req, res) => {
+    const { title, description, type, thumbnail, location, date, capacity } =
+        req.body;
+
+    if (new Date(date) <= new Date()) {
+        return res.status(400).json({ message: "Date must be in the future" });
+    }
+
+    const event = {
+        title,
+        description,
+        type,
+        thumbnail,
+        location,
+        date: new Date(date),
+        capacity: Number(capacity),
+        organizerEmail: req.user.email,
+        organizerName: req.user.name,
+        attendees: [],
+        createdAt: new Date(),
+    };
+
+    const result = await events.insertOne(event);
+    res.send(result);
+});
+
 app.listen(port, () => {
     console.log(`Kindred API listening on port ${port}`);
 });
