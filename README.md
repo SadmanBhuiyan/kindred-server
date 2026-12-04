@@ -2,7 +2,7 @@
 
 Express and MongoDB REST API for Kindred, the community service event platform.
 
-**Live API:** https://kindred-server-orcin.vercel.app
+**Live API:** https://kindred-community-api.vercel.app
 
 ## Features
 
@@ -60,7 +60,7 @@ Set these environment variables in the Vercel project:
 
 ```bash
 MONGODB_URI=
-BETTER_AUTH_URL=https://kindred-a-8-client.vercel.app
+BETTER_AUTH_URL=https://kindred-community.vercel.app
 ```
 
 `BETTER_AUTH_URL` must be the deployed client URL because JWT keys are fetched from `<client>/api/auth/jwks`.
