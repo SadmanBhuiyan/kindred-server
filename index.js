@@ -228,6 +228,10 @@ app.delete("/api/events/:id/join", requireAuth, async (req, res) => {
     res.json({ message: "You have left this event" });
 });
 
-app.listen(port, () => {
-    console.log(`Kindred API listening on port ${port}`);
-});
+if (!process.env.VERCEL) {
+    app.listen(port, () => {
+        console.log(`Kindred API listening on port ${port}`);
+    });
+}
+
+export default app;
