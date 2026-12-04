@@ -2,7 +2,7 @@
 
 Express and MongoDB REST API for Kindred, the community service event platform.
 
-**Live API:** https://kindred-a-8-server.onrender.com
+**Live API:** https://kindred-server-orcin.vercel.app
 
 ## Features
 
@@ -54,4 +54,13 @@ npm run dev
 
 ## Deployment
 
-The API is deployed on Render with `npm start` as the start command. Add the same environment variables in the Render dashboard.
+The API runs on Vercel as a serverless function. `vercel.json` builds `index.js` with `@vercel/node`, and `index.js` exports the Express app instead of calling `app.listen` when it runs on Vercel.
+
+Set these environment variables in the Vercel project:
+
+```bash
+MONGODB_URI=
+BETTER_AUTH_URL=https://kindred-a-8-client.vercel.app
+```
+
+`BETTER_AUTH_URL` must be the deployed client URL because JWT keys are fetched from `<client>/api/auth/jwks`.
